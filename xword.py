@@ -57,7 +57,9 @@ class XWord(object):
 
     class Clue(object):
 
-        def __init__(self, n, across, length, clue=''):
+        def __init__(self, x, y, n, across, length, clue=''):
+            self.x = x
+            self.y = y
             self.n = n
             self.across = across
             self.length = length
@@ -101,11 +103,26 @@ class XWord(object):
             surf = sdl2.sdlttf.TTF_RenderText_Solid(font, ch, sdl2.SDL_Color(0, 0, 0))
             self.chars[ch] = sdl2.SDL_CreateTextureFromSurface(self.renderer.renderer, surf)
 
+        for c in range(1, 100):
+            ch = f'{c}'.encode()
+            surf = sdl2.sdlttf.TTF_RenderText_Solid(font, ch, sdl2.SDL_Color(0, 0, 0))
+            self.chars[c] = sdl2.SDL_CreateTextureFromSurface(self.renderer.renderer, surf)
+
     def render(self):
         self.renderer.clear(0)
 
+        clues_head = 0
+
         for j in range(self.h):
             for i in range(self.w):
+                clue = None
+                if clues_head < len(self.clues):
+                    c = self.clues[clues_head]
+                    if c.x == i and c.y == j:
+                        clue = c.n
+                        while clue == c.n and clues_head < len(self.clues)-1:
+                            clues_head += 1
+                            c = self.clues[clues_head]
                 if not self.mask[j][i]:
                     x = i*SQSZ+BORDER
                     y = j*SQSZ+BORDER
@@ -117,7 +134,13 @@ class XWord(object):
                         self.renderer.renderer,
                         self.chars[self[i, j]],
                         None,
-                        sdl2.SDL_Rect(x, y, SQSZ_INNER, SQSZ_INNER))
+                        sdl2.SDL_Rect(x+4, y+8, SQSZ_INNER-8, SQSZ_INNER-8))
+                    if clue:
+                        sdl2.SDL_RenderCopy(
+                            self.renderer.renderer,
+                            self.chars[clue],
+                            None,
+                            sdl2.SDL_Rect(x, y, int(SQSZ_INNER*0.4), int(SQSZ_INNER*0.4)))
 
         self.renderer.present()
 
@@ -138,7 +161,7 @@ class XWord(object):
                             _i += 1
                             l += 1
                         if l > 1:
-                            self.clues.append(XWord.Clue(n, True, l))
+                            self.clues.append(XWord.Clue(i, j, n, True, l))
                             clue_added = True
                     if j == 0 or self.mask[j-1][i]:
                         l = 1
@@ -147,7 +170,7 @@ class XWord(object):
                             _j += 1
                             l += 1
                         if l > 1:
-                            self.clues.append(XWord.Clue(n, False, l))
+                            self.clues.append(XWord.Clue(i, j, n, False, l))
                             clue_added = True
                 if clue_added:
                     n += 1
