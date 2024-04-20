@@ -55,6 +55,17 @@ class Mouse(object):
 
 class XWord(object):
 
+    class Clue(object):
+
+        def __init__(self, n, across, length, clue=''):
+            self.n = n
+            self.across = across
+            self.length = length
+            self.clue = clue
+
+        def text(self):
+            return f'{self.n}{self.across and "A" or "D"}: {self.clue} {self.length}'
+
     def __init__(self, w, h):
         self.w = w
         self.h = h
@@ -66,6 +77,8 @@ class XWord(object):
         self.mask = []
         for j in range(h):
             self.mask.append([True] * w)
+
+        self.clues = []
 
         self.init_window()
         self.init_chars()
@@ -111,10 +124,39 @@ class XWord(object):
     def __getitem__(self, pos):
         return self.letters[pos[0]][pos[1]]
 
+    def bake_clues(self):
+        self.clues = []
+        n = 1
+        for j in range(self.h):
+            for i in range(self.w):
+                if not self.mask[j][i]:
+                    if i == 0 or self.mask[j][i-1]:
+                        l = 1
+                        _i = i + 1
+                        while _i < self.w and not self.mask[j][_i]:
+                            _i += 1
+                            l += 1
+                        if l > 1:
+                            self.clues.append(XWord.Clue(n, True, l))
+                            n += 1
+                    if j == 0 or self.mask[j-1][i]:
+                        l = 1
+                        _j = j + 1
+                        while _j < self.h and not self.mask[_j][i]:
+                            _j += 1
+                            l += 1
+                        if l > 1:
+                            self.clues.append(XWord.Clue(n, False, l))
+                            n += 1
+
+        for clue in self.clues:
+            print(clue.text())
+
     def toggle_square(self, x, y):
         self.mask[y][x] = not self.mask[y][x]
         # Maintain rotational symmetry
         self.mask[self.h-y-1][self.w-x-1] = self.mask[y][x]
+        self.bake_clues()
 
     def run(self):
         self.running = True
