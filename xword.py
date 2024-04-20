@@ -111,6 +111,11 @@ class XWord(object):
     def __getitem__(self, pos):
         return self.letters[pos[0]][pos[1]]
 
+    def toggle_square(self, x, y):
+        self.mask[y][x] = not self.mask[y][x]
+        # Maintain rotational symmetry
+        self.mask[self.h-y-1][self.w-x-1] = self.mask[y][x]
+
     def run(self):
         self.running = True
 
@@ -124,7 +129,7 @@ class XWord(object):
             if (self.mouse.click_l()):
                 sqx = self.mouse.x // SQSZ
                 sqy = self.mouse.y // SQSZ
-                self.mask[sqy][sqx] = not self.mask[sqy][sqx]
+                self.toggle_square(sqx, sqy)
             if (self.mouse.click_r()):
                 pass
             self.render()
