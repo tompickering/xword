@@ -129,6 +129,7 @@ class XWord(object):
         n = 1
         for j in range(self.h):
             for i in range(self.w):
+                clue_added = False
                 if not self.mask[j][i]:
                     if i == 0 or self.mask[j][i-1]:
                         l = 1
@@ -138,7 +139,7 @@ class XWord(object):
                             l += 1
                         if l > 1:
                             self.clues.append(XWord.Clue(n, True, l))
-                            n += 1
+                            clue_added = True
                     if j == 0 or self.mask[j-1][i]:
                         l = 1
                         _j = j + 1
@@ -147,10 +148,20 @@ class XWord(object):
                             l += 1
                         if l > 1:
                             self.clues.append(XWord.Clue(n, False, l))
-                            n += 1
+                            clue_added = True
+                if clue_added:
+                    n += 1
 
+        print()
+        print('ACROSS:')
         for clue in self.clues:
-            print(clue.text())
+            if clue.across:
+                print(clue.text())
+        print()
+        print('DOWN:')
+        for clue in self.clues:
+            if not clue.across:
+                print(clue.text())
 
     def toggle_square(self, x, y):
         self.mask[y][x] = not self.mask[y][x]
