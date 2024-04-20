@@ -63,6 +63,10 @@ class XWord(object):
         for j in range(h):
             self.letters.append([b'A'] * w)
 
+        self.mask = []
+        for j in range(h):
+            self.mask.append([True] * w)
+
         self.init_window()
         self.init_chars()
 
@@ -89,17 +93,18 @@ class XWord(object):
 
         for j in range(self.h):
             for i in range(self.w):
-                x = i*SQSZ+BORDER
-                y = j*SQSZ+BORDER
-                sdl2.sdlgfx.boxRGBA(
-                    self.renderer.renderer,
-                    x, y, x + SQSZ_INNER, y + SQSZ_INNER,
-                    255, 255, 255, 255)
-                sdl2.SDL_RenderCopy(
-                    self.renderer.renderer,
-                    self.chars[self[i, j]],
-                    None,
-                    sdl2.SDL_Rect(x, y, SQSZ_INNER, SQSZ_INNER))
+                if not self.mask[j][i]:
+                    x = i*SQSZ+BORDER
+                    y = j*SQSZ+BORDER
+                    sdl2.sdlgfx.boxRGBA(
+                        self.renderer.renderer,
+                        x, y, x + SQSZ_INNER, y + SQSZ_INNER,
+                        255, 255, 255, 255)
+                    sdl2.SDL_RenderCopy(
+                        self.renderer.renderer,
+                        self.chars[self[i, j]],
+                        None,
+                        sdl2.SDL_Rect(x, y, SQSZ_INNER, SQSZ_INNER))
 
         self.renderer.present()
 
@@ -117,9 +122,11 @@ class XWord(object):
             state = sdl2.mouse.SDL_GetMouseState(ctypes.byref(x), ctypes.byref(y))
             self.mouse.update(x.value, y.value, state)
             if (self.mouse.click_l()):
-                print('Left')
+                sqx = self.mouse.x // SQSZ
+                sqy = self.mouse.y // SQSZ
+                self.mask[sqy][sqx] = not self.mask[sqy][sqx]
             if (self.mouse.click_r()):
-                print('Right')
+                pass
             self.render()
             time.sleep(1/30)
 
