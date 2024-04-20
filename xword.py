@@ -94,7 +94,7 @@ class XWord(object):
         self.renderer = sdl2.ext.Renderer(self.window)
 
     def init_chars(self):
-        font = sdl2.sdlttf.TTF_OpenFont(b'/usr/share/fonts/truetype/freefont/FreeSans.ttf', 30)
+        font = sdl2.sdlttf.TTF_OpenFont(b'/usr/share/fonts/truetype/freefont/FreeSans.ttf', 120)
         self.chars = {}
         for c in range(ord('A'), ord('Z') + 1):
             ch = chr(c).encode()
