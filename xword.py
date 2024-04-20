@@ -2,6 +2,7 @@
 
 import os
 import time
+import ctypes
 
 import sdl2.ext
 import sdl2.sdlgfx
@@ -10,6 +11,47 @@ import sdl2.sdlttf
 SQSZ = 40
 BORDER = 2
 SQSZ_INNER = SQSZ - 2*BORDER
+
+class Mouse(object):
+
+    def __init__(self):
+        self.x = None
+        self.y = None
+        self.l = False
+        self.r = False
+        self.px = None
+        self.py = None
+        self.pl = False
+        self.pr = False
+        self.ldown_x = None
+        self.ldown_y = None
+        self.rdown_x = None
+        self.rdown_y = None
+
+    def update(self, x, y, state):
+        self.px = self.x
+        self.py = self.y
+        self.x = x
+        self.y = y
+        self.pl = self.l
+        self.pr = self.r
+        self.l = state & 1
+        self.r = state & 4
+
+        if self.l and not self.pl:
+            self.ldown_x = self.x
+            self.ldown_y = self.y
+
+        if self.r and not self.pr:
+            self.rdown_x = self.x
+            self.rdown_y = self.y
+
+    def click_l(self):
+        return self.pl and not self.l and self.x == self.ldown_x and self.y == self.ldown_y
+
+    def click_r(self):
+        return self.pr and not self.r and self.x == self.rdown_x and self.y == self.rdown_y
+
 
 class XWord(object):
 
@@ -23,6 +65,8 @@ class XWord(object):
 
         self.init_window()
         self.init_chars()
+
+        self.mouse = Mouse()
 
     def init_window(self):
         sdl2.ext.init()
@@ -66,6 +110,16 @@ class XWord(object):
         self.running = True
 
         while self.running:
+            event_queue = sdl2.SDL_PumpEvents()
+            x = ctypes.c_int(0)
+            y = ctypes.c_int(0)
+
+            state = sdl2.mouse.SDL_GetMouseState(ctypes.byref(x), ctypes.byref(y))
+            self.mouse.update(x.value, y.value, state)
+            if (self.mouse.click_l()):
+                print('Left')
+            if (self.mouse.click_r()):
+                print('Right')
             self.render()
             time.sleep(1/30)
 
