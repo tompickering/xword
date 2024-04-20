@@ -8,7 +8,7 @@ import sdl2.ext
 import sdl2.sdlgfx
 import sdl2.sdlttf
 
-SQSZ = 40
+SQSZ = 50
 BORDER = 2
 SQSZ_INNER = SQSZ - 2*BORDER
 
