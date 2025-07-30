@@ -53,7 +53,7 @@ class Mouse(object):
         return self.pr and not self.r and self.x == self.rdown_x and self.y == self.rdown_y
 
 
-class XWord(object):
+class Xword(object):
 
     class Clue(object):
 
@@ -91,7 +91,7 @@ class XWord(object):
         sdl2.ext.init()
         sdl2.sdlttf.TTF_Init()
 
-        self.window = sdl2.ext.Window('XWord', size=(self.w*SQSZ, self.h*SQSZ))
+        self.window = sdl2.ext.Window('Xword', size=(self.w*SQSZ, self.h*SQSZ))
         self.window.show()
         self.renderer = sdl2.ext.Renderer(self.window)
 
@@ -161,7 +161,7 @@ class XWord(object):
                             _i += 1
                             l += 1
                         if l > 1:
-                            self.clues.append(XWord.Clue(i, j, n, True, l))
+                            self.clues.append(Xword.Clue(i, j, n, True, l))
                             clue_added = True
                     if j == 0 or self.mask[j-1][i]:
                         l = 1
@@ -170,7 +170,7 @@ class XWord(object):
                             _j += 1
                             l += 1
                         if l > 1:
-                            self.clues.append(XWord.Clue(i, j, n, False, l))
+                            self.clues.append(Xword.Clue(i, j, n, False, l))
                             clue_added = True
                 if clue_added:
                     n += 1
@@ -212,4 +212,4 @@ class XWord(object):
             time.sleep(1/30)
 
 if __name__ == '__main__':
-    XWord(15, 15).run()
+    Xword(15, 15).run()
