@@ -120,6 +120,9 @@ class Xword(object):
         self.w = w
         self.h = h
 
+        self.highlight = None
+        self.setmode_grid()
+
         self.panel = ControlPanel()
 
         self.letters = []
@@ -139,8 +142,8 @@ class Xword(object):
         self.mouse = Mouse()
 
         self.panel_actions = {
-                'editgrid': lambda: print('TODO'),
-                'editwords': lambda: print('TODO'),
+            'editgrid': self.setmode_grid,
+            'editwords': self.setmode_words,
         }
 
     def init_window(self):
@@ -167,6 +170,12 @@ class Xword(object):
             surf = sdl2.sdlttf.TTF_RenderText_Solid(font, ch, sdl2.SDL_Color(0, 0, 0))
             self.chars[c] = sdl2.SDL_CreateTextureFromSurface(self.renderer.renderer, surf)
 
+    def setmode_grid(self):
+        self.mode = 'grid'
+
+    def setmode_words(self):
+        self.mode = 'words'
+
     def render(self):
         self.renderer.clear(0)
 
@@ -183,12 +192,13 @@ class Xword(object):
                             clues_head += 1
                             c = self.clues[clues_head]
                 if not self.mask[j][i]:
+                    col = (self.highlight == (i, j)) and (255, 255, 100, 255) or (255, 255, 255, 255)
                     x = i*SQSZ+BORDER
                     y = j*SQSZ+BORDER
                     sdl2.sdlgfx.boxRGBA(
                         self.renderer.renderer,
                         x, y, x + SQSZ_INNER, y + SQSZ_INNER,
-                        255, 255, 255, 255)
+                        *col)
                     sdl2.SDL_RenderCopy(
                         self.renderer.renderer,
                         self.chars[self[i, j]],
@@ -249,6 +259,8 @@ class Xword(object):
 
     def toggle_square(self, x, y):
         self.mask[y][x] = not self.mask[y][x]
+        if self.highlight == (x, y):
+            self.highlight = None
         # Maintain rotational symmetry
         self.mask[self.h-y-1][self.w-x-1] = self.mask[y][x]
         self.bake_clues()
@@ -270,7 +282,10 @@ class Xword(object):
                 sqy = self.mouse.y // SQSZ
                 if sqx < self.w and sqy < self.h:
                     if side == 'l':
-                        self.toggle_square(sqx, sqy)
+                        if self.mode == 'grid':
+                            self.toggle_square(sqx, sqy)
+                        elif self.mode == 'words':
+                            self.highlight = (sqx, sqy)
                 elif side == 'l':
                     panel_action = self.panel.handle_click(self.mouse.x, self.mouse.y)
                     if panel_action:
