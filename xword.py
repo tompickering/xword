@@ -265,11 +265,25 @@ class Xword(object):
         self.mask[self.h-y-1][self.w-x-1] = self.mask[y][x]
         self.bake_clues()
 
+    def input_text(self, char):
+        char = char.upper()
+        if ord(char) < ord(b'A') or ord(char) > ord(b'Z'):
+            return
+        if self.highlight is None or self.mask[self.highlight[1]][self.highlight[0]]:
+            return
+        self.letters[self.highlight[0]][self.highlight[1]] = char
+        # TODO: Move highlight, if possible
+
     def run(self):
         self.running = True
 
         while self.running:
-            event_queue = sdl2.SDL_PumpEvents()
+            sdl2.SDL_PumpEvents()
+
+            for event in sdl2.ext.get_events():
+                if event.type == sdl2.SDL_TEXTINPUT:
+                    self.input_text(event.text.text)
+
             x = ctypes.c_int(0)
             y = ctypes.c_int(0)
 
