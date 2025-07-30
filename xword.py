@@ -8,7 +8,7 @@ import sdl2.ext
 import sdl2.sdlgfx
 import sdl2.sdlttf
 
-SQSZ = 50
+SQSZ = 40
 BORDER = 2
 SQSZ_INNER = SQSZ - 2*BORDER
 
@@ -53,6 +53,54 @@ class Mouse(object):
         return self.pr and not self.r and self.x == self.rdown_x and self.y == self.rdown_y
 
 
+class ControlPanel(object):
+
+    def __init__(self):
+        self.x = 0
+        self.width = 400
+
+        self.options = [
+            ('Edit Grid', 'editgrid'),
+            ('Edit Words', 'editwords'),
+        ]
+
+        self.option_surfs = {}
+        self.option_draw_data = {}
+
+    def init(self, renderer):
+        font = sdl2.sdlttf.TTF_OpenFont(b'/usr/share/fonts/truetype/freefont/FreeSans.ttf', 120)
+
+        self.option_surfs = {}
+        for opt in self.options:
+            opt_text = opt[0].encode()
+            surf = sdl2.sdlttf.TTF_RenderText_Solid(font, opt_text, sdl2.SDL_Color(255, 255, 255))
+            self.option_surfs[opt] = sdl2.SDL_CreateTextureFromSurface(renderer, surf)
+
+    def render(self, renderer):
+        y = 10
+
+        for option in self.options:
+            surf = self.option_surfs.get(option)
+            area = (self.x + 20, y, 200, 40)
+            self.option_draw_data[option] = area
+            if surf is not None:
+                sdl2.SDL_RenderCopy(
+                    renderer,
+                    surf,
+                    None,
+                    sdl2.SDL_Rect(*area))
+            y += 50
+
+    def handle_click(self, x, y):
+        x_rel = x - self.x
+
+        for opt in self.options:
+            area = self.option_draw_data.get(opt)
+            if area:
+                if x >= area[0] and x <= area[0] + area[2] and y >= area[1] and y <= area[1] + area[3]:
+                    return opt[1]
+
+
 class Xword(object):
 
     class Clue(object):
@@ -72,6 +120,8 @@ class Xword(object):
         self.w = w
         self.h = h
 
+        self.panel = ControlPanel()
+
         self.letters = []
         for j in range(h):
             self.letters.append([b'A'] * w)
@@ -84,19 +134,28 @@ class Xword(object):
 
         self.init_window()
         self.init_chars()
+        self.panel.init(self.renderer.renderer)
 
         self.mouse = Mouse()
+
+        self.panel_actions = {
+                'editgrid': lambda: print('TODO'),
+                'editwords': lambda: print('TODO'),
+        }
 
     def init_window(self):
         sdl2.ext.init()
         sdl2.sdlttf.TTF_Init()
 
-        self.window = sdl2.ext.Window('Xword', size=(self.w*SQSZ, self.h*SQSZ))
+        self.panel.x = self.w*SQSZ
+        self.window = sdl2.ext.Window('Xword', size=(self.panel.x + self.panel.width,
+                                                     self.h*SQSZ))
         self.window.show()
         self.renderer = sdl2.ext.Renderer(self.window)
 
     def init_chars(self):
         font = sdl2.sdlttf.TTF_OpenFont(b'/usr/share/fonts/truetype/freefont/FreeSans.ttf', 120)
+
         self.chars = {}
         for c in range(ord('A'), ord('Z') + 1):
             ch = chr(c).encode()
@@ -141,6 +200,8 @@ class Xword(object):
                             self.chars[clue],
                             None,
                             sdl2.SDL_Rect(x, y, int(SQSZ_INNER*0.4), int(SQSZ_INNER*0.4)))
+
+        self.panel.render(self.renderer.renderer)
 
         self.renderer.present()
 
@@ -202,12 +263,29 @@ class Xword(object):
 
             state = sdl2.mouse.SDL_GetMouseState(ctypes.byref(x), ctypes.byref(y))
             self.mouse.update(x.value, y.value, state)
-            if (self.mouse.click_l()):
+
+            def handle_click(side, x, y):
+                panel_action = None
                 sqx = self.mouse.x // SQSZ
                 sqy = self.mouse.y // SQSZ
-                self.toggle_square(sqx, sqy)
+                if sqx < self.w and sqy < self.h:
+                    if side == 'l':
+                        self.toggle_square(sqx, sqy)
+                elif side == 'l':
+                    panel_action = self.panel.handle_click(self.mouse.x, self.mouse.y)
+                    if panel_action:
+                        action = self.panel_actions.get(panel_action)
+                        if action:
+                            print(f'Panel action: {panel_action}')
+                            action()
+                        else:
+                            print(f'Warning: No action "{panel_action}"')
+
+            if (self.mouse.click_l()):
+                handle_click('l', self.mouse.x, self.mouse.y)
             if (self.mouse.click_r()):
-                pass
+                handle_click('r', self.mouse.x, self.mouse.y)
+
             self.render()
             time.sleep(1/30)
 
