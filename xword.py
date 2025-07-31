@@ -62,6 +62,7 @@ class ControlPanel(object):
 
         self.options = [
             ('Save', 'save'),
+            ('Quit', 'quit'),
         ]
 
         self.option_surfs = {}
@@ -145,6 +146,7 @@ class Xword(object):
 
         self.panel_actions = {
             'save': self.save,
+            'quit': self.quit,
         }
 
         self.load()
@@ -173,6 +175,9 @@ class Xword(object):
                 f.write(b''.join(self.letters[j]) + b'\n')
             for j in range(self.h):
                 f.write(b''.join([str(int(x)).encode() for x in self.mask[j]]) + b'\n')
+
+    def quit(self):
+        self.running = False
 
     def init_window(self):
         sdl2.ext.init()
