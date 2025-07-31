@@ -3,6 +3,7 @@
 import os
 import time
 import ctypes
+import argparse
 
 import sdl2.ext
 import sdl2.sdlgfx
@@ -62,6 +63,7 @@ class ControlPanel(object):
         self.options = [
             ('Edit Grid', 'editgrid'),
             ('Edit Words', 'editwords'),
+            ('Save', 'save'),
         ]
 
         self.option_surfs = {}
@@ -116,9 +118,11 @@ class Xword(object):
         def text(self):
             return f'{self.n}{self.across and "A" or "D"}: {self.clue} {self.length}'
 
-    def __init__(self, w, h):
+    def __init__(self, w, h, path):
         self.w = w
         self.h = h
+
+        self.path = path or 'crossword.xword'
 
         self.highlight = None
         self.input_mode_down = False
@@ -145,7 +149,35 @@ class Xword(object):
         self.panel_actions = {
             'editgrid': self.setmode_grid,
             'editwords': self.setmode_words,
+            'save': self.save,
         }
+
+        self.load()
+
+    def load(self):
+        if not os.path.exists(self.path):
+            return
+
+        with open(self.path, 'rb') as f:
+            d = [l.strip() for l in f.readlines()]
+            self.w = int(d[0])
+            self.h = int(d[1])
+            n = 2
+            for j in range(self.h):
+                self.letters[j] = [chr(x).encode() for x in d[n]]
+                n+=1
+            for j in range(self.h):
+                self.mask[j] = [int(x) == 1 for x in d[n].decode()]
+                n+=1
+
+    def save(self):
+        with open(self.path, 'wb') as f:
+            f.write((str(self.w) + '\n').encode())
+            f.write((str(self.h) + '\n').encode())
+            for j in range(self.h):
+                f.write(b''.join(self.letters[j]) + b'\n')
+            for j in range(self.h):
+                f.write(b''.join([str(int(x)).encode() for x in self.mask[j]]) + b'\n')
 
     def init_window(self):
         sdl2.ext.init()
@@ -361,4 +393,8 @@ class Xword(object):
             time.sleep(1/30)
 
 if __name__ == '__main__':
-    Xword(15, 15).run()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--path', required=False)
+    args = parser.parse_args()
+
+    Xword(15, 15, args.path).run()
