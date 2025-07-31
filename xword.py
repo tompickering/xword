@@ -269,6 +269,27 @@ class Xword(object):
         self.mask[self.h-y-1][self.w-x-1] = self.mask[y][x]
         self.bake_clues()
 
+    def move_highlight_offset(self, xoff, yoff):
+        new_pos = (self.highlight[0] + xoff, self.highlight[1] + yoff)
+
+        if new_pos[0] < 0 or new_pos[1] < 0:
+            return
+
+        if new_pos[0] >= self.w or new_pos[1] >= self.h:
+            return
+
+        if self.mask[new_pos[1]][new_pos[0]]:
+            return
+
+        self.highlight = new_pos
+
+    def move_highlight(self, backward=False):
+        off = backward and -1 or 1
+        if self.input_mode_down:
+            self.move_highlight_offset(0, off)
+        else:
+            self.move_highlight_offset(off, 0)
+
     def input_text(self, char):
         char = char.upper()
         if ord(char) < ord(b'A') or ord(char) > ord(b'Z'):
@@ -276,13 +297,7 @@ class Xword(object):
         if self.highlight is None or self.mask[self.highlight[1]][self.highlight[0]]:
             return
         self.letters[self.highlight[0]][self.highlight[1]] = char
-
-        new_pos = (self.highlight[0] + 1, self.highlight[1])
-        if self.input_mode_down:
-            new_pos = (self.highlight[0], self.highlight[1] + 1)
-
-        if new_pos[0] < self.w and new_pos[1] < self.h and not self.mask[new_pos[1]][new_pos[0]]:
-            self.highlight = new_pos
+        self.move_highlight()
 
     def run(self):
         self.running = True
@@ -293,6 +308,19 @@ class Xword(object):
             for event in sdl2.ext.get_events():
                 if event.type == sdl2.SDL_TEXTINPUT:
                     self.input_text(event.text.text)
+                if event.type == sdl2.SDL_KEYDOWN:
+                    if event.key.keysym.sym == sdl2.SDLK_BACKSPACE:
+                        self.move_highlight(True)
+                    if event.key.keysym.sym == sdl2.SDLK_SPACE:
+                        self.input_mode_down = not self.input_mode_down
+                    if event.key.keysym.sym == sdl2.SDLK_UP:
+                        self.move_highlight_offset(0, -1)
+                    if event.key.keysym.sym == sdl2.SDLK_DOWN:
+                        self.move_highlight_offset(0, 1)
+                    if event.key.keysym.sym == sdl2.SDLK_LEFT:
+                        self.move_highlight_offset(-1, 0)
+                    if event.key.keysym.sym == sdl2.SDLK_RIGHT:
+                        self.move_highlight_offset(1, 0)
 
             x = ctypes.c_int(0)
             y = ctypes.c_int(0)
