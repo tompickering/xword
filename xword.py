@@ -161,7 +161,7 @@ class Xword(object):
             return
 
         with open(self.path, 'rb') as f:
-            d = [l.strip() for l in f.readlines()]
+            d = [l.strip(b'\n') for l in f.readlines()]
             self.w = int(d[0])
             self.h = int(d[1])
             n = 2
