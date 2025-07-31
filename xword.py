@@ -61,8 +61,6 @@ class ControlPanel(object):
         self.width = 400
 
         self.options = [
-            ('Edit Grid', 'editgrid'),
-            ('Edit Words', 'editwords'),
             ('Save', 'save'),
         ]
 
@@ -126,7 +124,6 @@ class Xword(object):
 
         self.highlight = None
         self.input_mode_down = False
-        self.setmode_grid()
 
         self.panel = ControlPanel()
 
@@ -147,8 +144,6 @@ class Xword(object):
         self.mouse = Mouse()
 
         self.panel_actions = {
-            'editgrid': self.setmode_grid,
-            'editwords': self.setmode_words,
             'save': self.save,
         }
 
@@ -203,11 +198,6 @@ class Xword(object):
             surf = sdl2.sdlttf.TTF_RenderText_Solid(font, ch, sdl2.SDL_Color(0, 0, 0))
             self.chars[c] = sdl2.SDL_CreateTextureFromSurface(self.renderer.renderer, surf)
 
-    def setmode_grid(self):
-        self.mode = 'grid'
-
-    def setmode_words(self):
-        self.mode = 'words'
 
     def render(self):
         self.renderer.clear(0)
@@ -366,14 +356,13 @@ class Xword(object):
                 sqy = self.mouse.y // SQSZ
                 if sqx < self.w and sqy < self.h:
                     if side == 'l':
-                        if self.mode == 'grid':
-                            self.toggle_square(sqx, sqy)
-                        elif self.mode == 'words':
-                            if (self.highlight == (sqx, sqy)):
-                                self.input_mode_down = not self.input_mode_down
-                            else:
-                                self.input_mode_down = False
-                                self.highlight = (sqx, sqy)
+                        if (self.highlight == (sqx, sqy)):
+                            self.input_mode_down = not self.input_mode_down
+                        else:
+                            self.input_mode_down = False
+                            self.highlight = (sqx, sqy)
+                    else:
+                        self.toggle_square(sqx, sqy)
                 elif side == 'l':
                     panel_action = self.panel.handle_click(self.mouse.x, self.mouse.y)
                     if panel_action:
