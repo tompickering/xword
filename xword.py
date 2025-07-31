@@ -137,9 +137,11 @@ class Xword(object):
             self.mask.append([True] * w)
 
         self.clues = []
+        self.dict = []
 
         self.init_window()
         self.init_chars()
+        self.init_dict()
         self.panel.init(self.renderer.renderer)
 
         self.mouse = Mouse()
@@ -203,6 +205,9 @@ class Xword(object):
             surf = sdl2.sdlttf.TTF_RenderText_Solid(font, ch, sdl2.SDL_Color(0, 0, 0))
             self.chars[c] = sdl2.SDL_CreateTextureFromSurface(self.renderer.renderer, surf)
 
+    def init_dict(self):
+        with open('/usr/share/dict/words', 'r') as f:
+            self.dict = [l.strip().upper() for l in f.readlines()]
 
     def render(self):
         self.renderer.clear(0)
