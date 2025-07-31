@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import os
+import re
 import time
 import ctypes
 import argparse
@@ -61,6 +62,7 @@ class ControlPanel(object):
         self.width = 400
 
         self.options = [
+            ('Suggest', 'suggest'),
             ('Save', 'save'),
             ('Quit', 'quit'),
         ]
@@ -147,6 +149,7 @@ class Xword(object):
         self.mouse = Mouse()
 
         self.panel_actions = {
+            'suggest': self.suggest,
             'save': self.save,
             'quit': self.quit,
         }
@@ -177,6 +180,42 @@ class Xword(object):
                 f.write(b''.join(self.letters[j]) + b'\n')
             for j in range(self.h):
                 f.write(b''.join([str(int(x)).encode() for x in self.mask[j]]) + b'\n')
+
+    def get_current_word(self):
+        if not self.highlight:
+            return None
+
+        pos = self.highlight
+
+        off = (-1, 0)
+        if self.input_mode_down:
+            off = (0, -1)
+
+        next_back = (pos[0] + off[0], pos[1] + off[1])
+        while not self.mask[next_back[1]][next_back[0]]:
+            pos = next_back
+            next_back = (pos[0] + off[0], pos[1] + off[1])
+
+        word = self.letters[pos[0]][pos[1]]
+
+        off = (1, 0)
+        if self.input_mode_down:
+            off = (0, 1)
+
+        next_forward = (pos[0] + off[0], pos[1] + off[1])
+        while not self.mask[next_forward[1]][next_forward[0]]:
+            pos = next_forward
+            word += self.letters[pos[0]][pos[1]]
+            next_forward = (pos[0] + off[0], pos[1] + off[1])
+
+        return word.decode()
+
+    def suggest(self):
+        word = self.get_current_word()
+        word_rx = word.replace(' ', '.') + '$'
+        for option in self.dict:
+            if re.match(word_rx, option) is not None:
+                print(option)
 
     def quit(self):
         self.running = False
