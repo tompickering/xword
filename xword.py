@@ -121,6 +121,7 @@ class Xword(object):
         self.h = h
 
         self.highlight = None
+        self.input_mode_down = False
         self.setmode_grid()
 
         self.panel = ControlPanel()
@@ -192,7 +193,10 @@ class Xword(object):
                             clues_head += 1
                             c = self.clues[clues_head]
                 if not self.mask[j][i]:
-                    col = (self.highlight == (i, j)) and (255, 255, 100, 255) or (255, 255, 255, 255)
+                    col = (255, 255, 255, 255)
+
+                    if self.highlight == (i, j):
+                        col = self.input_mode_down and (100, 230, 255, 255) or (255, 255, 100, 255)
                     x = i*SQSZ+BORDER
                     y = j*SQSZ+BORDER
                     sdl2.sdlgfx.boxRGBA(
@@ -272,7 +276,13 @@ class Xword(object):
         if self.highlight is None or self.mask[self.highlight[1]][self.highlight[0]]:
             return
         self.letters[self.highlight[0]][self.highlight[1]] = char
-        # TODO: Move highlight, if possible
+
+        new_pos = (self.highlight[0] + 1, self.highlight[1])
+        if self.input_mode_down:
+            new_pos = (self.highlight[0], self.highlight[1] + 1)
+
+        if new_pos[0] < self.w and new_pos[1] < self.h and not self.mask[new_pos[1]][new_pos[0]]:
+            self.highlight = new_pos
 
     def run(self):
         self.running = True
@@ -299,7 +309,11 @@ class Xword(object):
                         if self.mode == 'grid':
                             self.toggle_square(sqx, sqy)
                         elif self.mode == 'words':
-                            self.highlight = (sqx, sqy)
+                            if (self.highlight == (sqx, sqy)):
+                                self.input_mode_down = not self.input_mode_down
+                            else:
+                                self.input_mode_down = False
+                                self.highlight = (sqx, sqy)
                 elif side == 'l':
                     panel_action = self.panel.handle_click(self.mouse.x, self.mouse.y)
                     if panel_action:
