@@ -130,7 +130,7 @@ class Xword(object):
 
         self.letters = []
         for j in range(h):
-            self.letters.append([b'A'] * w)
+            self.letters.append([b' '] * w)
 
         self.mask = []
         for j in range(h):
@@ -235,11 +235,13 @@ class Xword(object):
                         self.renderer.renderer,
                         x, y, x + SQSZ_INNER, y + SQSZ_INNER,
                         *col)
-                    sdl2.SDL_RenderCopy(
-                        self.renderer.renderer,
-                        self.chars[self[i, j]],
-                        None,
-                        sdl2.SDL_Rect(x+4, y+8, SQSZ_INNER-8, SQSZ_INNER-8))
+                    surf = self.chars.get(self[i, j])
+                    if surf is not None:
+                        sdl2.SDL_RenderCopy(
+                            self.renderer.renderer,
+                            surf,
+                            None,
+                            sdl2.SDL_Rect(x+4, y+8, SQSZ_INNER-8, SQSZ_INNER-8))
                     if clue:
                         sdl2.SDL_RenderCopy(
                             self.renderer.renderer,
@@ -342,6 +344,8 @@ class Xword(object):
                     self.input_text(event.text.text)
                 if event.type == sdl2.SDL_KEYDOWN:
                     if event.key.keysym.sym == sdl2.SDLK_BACKSPACE:
+                        if self.highlight:
+                            self.letters[self.highlight[0]][self.highlight[1]] = b' '
                         self.move_highlight(True)
                     if event.key.keysym.sym == sdl2.SDLK_SPACE:
                         self.input_mode_down = not self.input_mode_down
