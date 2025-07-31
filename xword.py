@@ -187,6 +187,9 @@ class Xword(object):
 
         pos = self.highlight
 
+        if self[pos] is None:
+            return None
+
         off = (-1, 0)
         if self.input_mode_down:
             off = (0, -1)
@@ -417,8 +420,11 @@ class Xword(object):
                         if (self.highlight == (sqx, sqy)):
                             self.input_mode_down = not self.input_mode_down
                         else:
-                            self.input_mode_down = False
                             self.highlight = (sqx, sqy)
+                            self.input_mode_down = False
+                            word = self.get_current_word()
+                            if word is not None and len(word) == 1:
+                                self.input_mode_down = True
                     else:
                         self.toggle_square(sqx, sqy)
                 elif side == 'l':
