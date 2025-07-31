@@ -192,20 +192,20 @@ class Xword(object):
             off = (0, -1)
 
         next_back = (pos[0] + off[0], pos[1] + off[1])
-        while not self.mask[next_back[1]][next_back[0]]:
+        while self[next_back] is not None:
             pos = next_back
             next_back = (pos[0] + off[0], pos[1] + off[1])
 
-        word = self.letters[pos[0]][pos[1]]
+        word = self[pos]
 
         off = (1, 0)
         if self.input_mode_down:
             off = (0, 1)
 
         next_forward = (pos[0] + off[0], pos[1] + off[1])
-        while not self.mask[next_forward[1]][next_forward[0]]:
+        while self[next_forward] is not None:
             pos = next_forward
-            word += self.letters[pos[0]][pos[1]]
+            word += self[pos]
             next_forward = (pos[0] + off[0], pos[1] + off[1])
 
         return word.decode()
@@ -263,7 +263,7 @@ class Xword(object):
                         while clue == c.n and clues_head < len(self.clues)-1:
                             clues_head += 1
                             c = self.clues[clues_head]
-                if not self.mask[j][i]:
+                if self[(i, j)] is not None:
                     col = (255, 255, 255, 255)
 
                     if self.highlight == (i, j):
@@ -293,7 +293,12 @@ class Xword(object):
         self.renderer.present()
 
     def __getitem__(self, pos):
-        return self.letters[pos[0]][pos[1]]
+        if self.mask[pos[1]][pos[0]]:
+            return None
+        return self.letters[pos[1]][pos[0]]
+
+    def __setitem__(self, pos, val):
+        self.letters[pos[1]][pos[0]] = val
 
     def bake_clues(self):
         self.clues = []
@@ -301,20 +306,20 @@ class Xword(object):
         for j in range(self.h):
             for i in range(self.w):
                 clue_added = False
-                if not self.mask[j][i]:
-                    if i == 0 or self.mask[j][i-1]:
+                if self[(i, j)] is not None:
+                    if i == 0 or self[(i-1, j)] is None:
                         l = 1
                         _i = i + 1
-                        while _i < self.w and not self.mask[j][_i]:
+                        while _i < self.w and self[(_i, j)] is not None:
                             _i += 1
                             l += 1
                         if l > 1:
                             self.clues.append(Xword.Clue(i, j, n, True, l))
                             clue_added = True
-                    if j == 0 or self.mask[j-1][i]:
+                    if j == 0 or self[(i, j-1)] is None:
                         l = 1
                         _j = j + 1
-                        while _j < self.h and not self.mask[_j][i]:
+                        while _j < self.h and self[(i, _j)] is not None:
                             _j += 1
                             l += 1
                         if l > 1:
@@ -351,7 +356,7 @@ class Xword(object):
         if new_pos[0] >= self.w or new_pos[1] >= self.h:
             return
 
-        if self.mask[new_pos[1]][new_pos[0]]:
+        if self[new_pos] is None:
             return
 
         self.highlight = new_pos
@@ -367,9 +372,9 @@ class Xword(object):
         char = char.upper()
         if ord(char) < ord(b'A') or ord(char) > ord(b'Z'):
             return
-        if self.highlight is None or self.mask[self.highlight[1]][self.highlight[0]]:
+        if self.highlight is None or self[self.highlight] is None:
             return
-        self.letters[self.highlight[0]][self.highlight[1]] = char
+        self[self.highlight] = char
         self.move_highlight()
 
     def run(self):
@@ -384,7 +389,7 @@ class Xword(object):
                 if event.type == sdl2.SDL_KEYDOWN:
                     if event.key.keysym.sym == sdl2.SDLK_BACKSPACE:
                         if self.highlight:
-                            self.letters[self.highlight[0]][self.highlight[1]] = b' '
+                            self[self.highlight] = b' '
                         self.move_highlight(True)
                     if event.key.keysym.sym == sdl2.SDLK_SPACE:
                         self.input_mode_down = not self.input_mode_down
