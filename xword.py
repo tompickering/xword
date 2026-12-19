@@ -297,9 +297,12 @@ class Xword(object):
         self.renderer.present()
 
     def __getitem__(self, pos):
-        if self.mask[pos[1]][pos[0]]:
+        try:
+            if self.mask[pos[1]][pos[0]]:
+                return None
+            return self.letters[pos[1]][pos[0]]
+        except IndexError:
             return None
-        return self.letters[pos[1]][pos[0]]
 
     def __setitem__(self, pos, val):
         self.letters[pos[1]][pos[0]] = val
