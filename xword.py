@@ -172,8 +172,9 @@ class Xword(object):
                 self.mask[j] = [int(x) == 1 for x in d[n].decode()]
                 n+=1
 
-    def save(self):
-        with open(self.path, 'wb') as f:
+    def save(self, ext=None):
+        path_to_save = self.path + (ext or '')
+        with open(path_to_save, 'wb') as f:
             f.write((str(self.w) + '\n').encode())
             f.write((str(self.h) + '\n').encode())
             for j in range(self.h):
@@ -412,30 +413,37 @@ class Xword(object):
             self.mouse.update(x.value, y.value, state)
 
             def handle_click(side, x, y):
-                panel_action = None
-                sqx = self.mouse.x // SQSZ
-                sqy = self.mouse.y // SQSZ
-                if sqx < self.w and sqy < self.h:
-                    if side == 'l':
-                        if (self.highlight == (sqx, sqy)):
-                            self.input_mode_down = not self.input_mode_down
+                def handle_click_inner(side, x, y):
+                    panel_action = None
+                    sqx = self.mouse.x // SQSZ
+                    sqy = self.mouse.y // SQSZ
+                    if sqx < self.w and sqy < self.h:
+                        if side == 'l':
+                            if (self.highlight == (sqx, sqy)):
+                                self.input_mode_down = not self.input_mode_down
+                            else:
+                                self.highlight = (sqx, sqy)
+                                self.input_mode_down = False
+                                word = self.get_current_word()
+                                if word is not None and len(word) == 1:
+                                    self.input_mode_down = True
                         else:
-                            self.highlight = (sqx, sqy)
-                            self.input_mode_down = False
-                            word = self.get_current_word()
-                            if word is not None and len(word) == 1:
-                                self.input_mode_down = True
-                    else:
-                        self.toggle_square(sqx, sqy)
-                elif side == 'l':
-                    panel_action = self.panel.handle_click(self.mouse.x, self.mouse.y)
-                    if panel_action:
-                        action = self.panel_actions.get(panel_action)
-                        if action:
-                            print(f'Panel action: {panel_action}')
-                            action()
-                        else:
-                            print(f'Warning: No action "{panel_action}"')
+                            self.toggle_square(sqx, sqy)
+                    elif side == 'l':
+                        panel_action = self.panel.handle_click(self.mouse.x, self.mouse.y)
+                        if panel_action:
+                            action = self.panel_actions.get(panel_action)
+                            if action:
+                                print(f'Panel action: {panel_action}')
+                                action()
+                            else:
+                                print(f'Warning: No action "{panel_action}"')
+
+                try:
+                    handle_click_inner(side, x, y)
+                except Exception as e:
+                    self.save('_CRASH')
+                    raise
 
             if (self.mouse.click_l()):
                 handle_click('l', self.mouse.x, self.mouse.y)
