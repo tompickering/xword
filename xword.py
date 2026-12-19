@@ -216,6 +216,10 @@ class Xword(object):
 
     def suggest(self):
         word = self.get_current_word()
+
+        if word is None:
+            return
+
         word_rx = word.replace(' ', '.') + '$'
         for option in self.dict:
             if re.match(word_rx, option) is not None:
