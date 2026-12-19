@@ -62,6 +62,7 @@ class ControlPanel(object):
         self.width = 400
 
         self.options = [
+            ('Anagram', 'anagram'),
             ('Suggest', 'suggest'),
             ('Save', 'save'),
             ('Quit', 'quit'),
@@ -149,6 +150,7 @@ class Xword(object):
         self.mouse = Mouse()
 
         self.panel_actions = {
+            'anagram': self.anagram,
             'suggest': self.suggest,
             'save': self.save,
             'quit': self.quit,
@@ -213,6 +215,24 @@ class Xword(object):
             next_forward = (pos[0] + off[0], pos[1] + off[1])
 
         return word.decode()
+
+    def anagram(self):
+        word = self.get_current_word()
+
+        if word is None:
+            return
+
+        l = len(word)
+        letters = str(sorted(c for c in word if c != ' '))
+
+        for option in self.dict:
+            #TODO: Store index by length
+            if len(option) != l:
+                continue
+            if option == word:
+                continue
+            if str(sorted(option)).startswith(letters):
+                print(option)
 
     def suggest(self):
         word = self.get_current_word()
