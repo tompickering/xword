@@ -356,6 +356,11 @@ class Xword(object):
             self.highlight = None
         # Maintain rotational symmetry
         self.mask[self.h-y-1][self.w-x-1] = self.mask[y][x]
+
+        if self.mask[y][x]:
+            self.letters[y][x] = b' '
+            self.letters[self.h-y-1][self.w-x-1] = b' '
+
         self.bake_clues()
 
     def move_highlight_offset(self, xoff, yoff):
