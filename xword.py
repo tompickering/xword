@@ -301,6 +301,9 @@ class Xword(object):
         self.renderer.present()
 
     def __getitem__(self, pos):
+        if pos[0] < 0 or pos[1] < 0:
+            return None
+
         try:
             if self.mask[pos[1]][pos[0]]:
                 return None
