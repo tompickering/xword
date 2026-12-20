@@ -141,7 +141,7 @@ class Xword(object):
             self.mask.append([True] * w)
 
         self.word_starts = []
-        self.clues_text = {}
+        self.clues = {}
         self.dict = []
 
         self.init_window()
@@ -181,7 +181,7 @@ class Xword(object):
             while n+1 < len(d):
                 clue_word = d[n].decode()
                 clue_text = d[n+1].decode()
-                self.clues_text[clue_word] = clue_text
+                self.clues[clue_word] = clue_text
                 n+=2
 
         self.bake_word_starts()
@@ -195,9 +195,9 @@ class Xword(object):
                 f.write(b''.join(self.letters[j]) + b'\n')
             for j in range(self.h):
                 f.write(b''.join([str(int(x)).encode() for x in self.mask[j]]) + b'\n')
-            for clue_text in self.clues_text:
+            for clue_text in self.clues:
                 f.write(clue_text.encode() + b'\n')
-                f.write(self.clues_text[clue_text].encode() + b'\n')
+                f.write(self.clues[clue_text].encode() + b'\n')
         print('Save complete')
 
     def export(self):
@@ -245,7 +245,7 @@ class Xword(object):
                 if not word_start.across:
                     continue
                 clue_word = self.get_word_at(word_start.pos(), False)
-                clue_text = self.clues_text.get(clue_word, '--- NO CLUE ---')
+                clue_text = self.clues.get(clue_word, '--- NO CLUE ---')
                 f.write(f'\\Clue{{{word_start.n}}}{{{clue_word}}}{{{clue_text}}}\n'.encode())
                 f.write(b'\n')
 
@@ -260,7 +260,7 @@ class Xword(object):
                 if word_start.across:
                     continue
                 clue_word = self.get_word_at(word_start.pos(), True)
-                clue_text = self.clues_text.get(clue_word, '--- NO CLUE ---')
+                clue_text = self.clues.get(clue_word, '--- NO CLUE ---')
                 f.write(f'\\Clue{{{word_start.n}}}{{{clue_word}}}{{{clue_text}}}\n'.encode())
                 f.write(b'\n')
 
@@ -348,9 +348,9 @@ class Xword(object):
         if word is None:
             return
 
-        if word in self.clues_text:
+        if word in self.clues:
             print(f'{word} already has clue:')
-            print(self.clues_text[word])
+            print(self.clues[word])
             resp = input('Replace? y/N: ').strip()
             if len(resp) <= 0 or resp[0].upper() != 'Y':
                 return
@@ -372,13 +372,13 @@ class Xword(object):
                         break
                 print(f'Must be comma or hyphen separated values summing to {word_len}')
 
-        self.clues_text[word] = f'{main_clue} ({word_len_str})'
+        self.clues[word] = f'{main_clue} ({word_len_str})'
         print('Clue committed')
 
     def show_unclued(self):
         for word_start in self.word_starts:
             word = self.get_word_at(word_start.pos(), not word_start.across)
-            if word not in self.clues_text:
+            if word not in self.clues:
                 print(word)
 
     def quit(self):
