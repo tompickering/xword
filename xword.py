@@ -246,7 +246,8 @@ class Xword(object):
                 if not clue.across:
                     continue
                 clue_word = self.get_word_at((clue.x, clue.y), False)
-                f.write(f'\\Clue{{{clue.n}}}{{{clue_word}}}{{Insert clue here}}\n'.encode())
+                clue_text = self.clues_text.get(clue_word, '<NO CLUE>')
+                f.write(f'\\Clue{{{clue.n}}}{{{clue_word}}}{{{clue_text}}}\n'.encode())
                 f.write(b'\n')
 
             f.write(b'\\columnbreak\n')
@@ -260,7 +261,8 @@ class Xword(object):
                 if clue.across:
                     continue
                 clue_word = self.get_word_at((clue.x, clue.y), True)
-                f.write(f'\\Clue{{{clue.n}}}{{{clue_word}}}{{Insert clue here}}\n'.encode())
+                clue_text = self.clues_text.get(clue_word, '<NO CLUE>')
+                f.write(f'\\Clue{{{clue.n}}}{{{clue_word}}}{{{clue_text}}}\n'.encode())
                 f.write(b'\n')
 
             f.write(b'\n')
