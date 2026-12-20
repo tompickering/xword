@@ -200,6 +200,7 @@ class Xword(object):
             for clue_text in self.clues_text:
                 f.write(clue_text.encode() + b'\n')
                 f.write(self.clues_text[clue_text].encode() + b'\n')
+        print('Save complete')
 
     def export(self):
         path_to_save = self.path + '.tex'
@@ -271,6 +272,8 @@ class Xword(object):
             f.write(b'\\end{multicols}\n')
             f.write(b'\n')
             f.write(b'\\end{document}\n')
+
+        print('Export complete')
 
     def get_current_word(self):
         if not self.highlight:
