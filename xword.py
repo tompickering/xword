@@ -65,6 +65,7 @@ class ControlPanel(object):
             ('Anagram', 'anagram'),
             ('Suggest', 'suggest'),
             ('Save', 'save'),
+            ('Export', 'export'),
             ('Quit', 'quit'),
         ]
 
@@ -153,6 +154,7 @@ class Xword(object):
             'anagram': self.anagram,
             'suggest': self.suggest,
             'save': self.save,
+            'export': self.export,
             'quit': self.quit,
         }
 
@@ -174,6 +176,8 @@ class Xword(object):
                 self.mask[j] = [int(x) == 1 for x in d[n].decode()]
                 n+=1
 
+        self.bake_clues()
+
     def save(self, ext=None):
         path_to_save = self.path + (ext or '')
         with open(path_to_save, 'wb') as f:
@@ -184,17 +188,86 @@ class Xword(object):
             for j in range(self.h):
                 f.write(b''.join([str(int(x)).encode() for x in self.mask[j]]) + b'\n')
 
+    def export(self):
+        path_to_save = self.path + '.tex'
+        with open(path_to_save, 'wb') as f:
+
+            f.write(b'\\documentclass{article}\n')
+            f.write(b'\n')
+            f.write(b'\\usepackage[unboxed]{cwpuzzle}\n')
+            f.write(b'\\usepackage{multicol}\n')
+            f.write(b'\n')
+            f.write(b'\\usepackage[left=2cm, right=2cm]{geometry}\n')
+            f.write(b'\n')
+            f.write(b'\\usepackage{fancyhdr}\n')
+            f.write(b'\\pagestyle{fancy}\n')
+            f.write(b'\\fancyfoot{}\n')
+            f.write(b'\n')
+            f.write(b'\\begin{document}\n')
+            f.write(b'\n')
+            f.write(b'\\begin{Puzzle}{15}{15}\n')
+
+            for j in range(15):
+                line = b''
+                for i in range(15):
+                    s = b'|'
+                    if self.mask[j][i]:
+                        s += b'*'
+                    else:
+                        c = self.get_clue(i, j)
+                        if c:
+                            s += f'[{c.n}]'.encode()
+                        s += self.letters[j][i]
+                    line += s
+                line += b'|.\n'
+                f.write(line)
+
+            f.write(b'\\end{Puzzle}\n')
+            f.write(b'\n')
+            f.write(b'\\begin{multicols}{2}\n')
+            f.write(b'\n')
+            f.write(b'\\begin{PuzzleClues}{\\textbf{Across}}\n')
+            f.write(b'\n')
+
+            for clue in self.clues:
+                if not clue.across:
+                    continue
+                clue_word = self.get_word_at((clue.x, clue.y), False)
+                f.write(f'\\Clue{{{clue.n}}}{{{clue_word}}}{{Insert clue here}}\n'.encode())
+                f.write(b'\n')
+
+            f.write(b'\\columnbreak\n')
+            f.write(b'\n')
+            f.write(b'\\end{PuzzleClues}\n')
+            f.write(b'\n')
+            f.write(b'\\begin{PuzzleClues}{\\textbf{Down}}\n')
+            f.write(b'\n')
+
+            for clue in self.clues:
+                if clue.across:
+                    continue
+                clue_word = self.get_word_at((clue.x, clue.y), True)
+                f.write(f'\\Clue{{{clue.n}}}{{{clue_word}}}{{Insert clue here}}\n'.encode())
+                f.write(b'\n')
+
+            f.write(b'\n')
+            f.write(b'\\end{PuzzleClues}\n')
+            f.write(b'\n')
+            f.write(b'\\end{multicols}\n')
+            f.write(b'\n')
+            f.write(b'\\end{document}\n')
+
     def get_current_word(self):
         if not self.highlight:
             return None
+        return self.get_word_at(self.highlight, self.input_mode_down)
 
-        pos = self.highlight
-
+    def get_word_at(self, pos, down):
         if self[pos] is None:
             return None
 
         off = (-1, 0)
-        if self.input_mode_down:
+        if down:
             off = (0, -1)
 
         next_back = (pos[0] + off[0], pos[1] + off[1])
@@ -205,7 +278,7 @@ class Xword(object):
         word = self[pos]
 
         off = (1, 0)
-        if self.input_mode_down:
+        if down:
             off = (0, 1)
 
         next_forward = (pos[0] + off[0], pos[1] + off[1])
@@ -275,6 +348,11 @@ class Xword(object):
     def init_dict(self):
         with open('/usr/share/dict/words', 'r') as f:
             self.dict = [l.strip().upper() for l in f.readlines()]
+
+    def get_clue(self, x, y):
+        for clue in self.clues:
+            if (clue.x, clue.y) == (x, y):
+                return clue
 
     def render(self):
         self.renderer.clear(0)
