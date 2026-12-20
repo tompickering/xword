@@ -118,6 +118,9 @@ class Xword(object):
             self.n = n
             self.across = across
 
+        def pos(self):
+            return (self.x, self.y)
+
     def __init__(self, w, h, path):
         self.w = w
         self.h = h
@@ -241,7 +244,7 @@ class Xword(object):
             for word_start in self.word_starts:
                 if not word_start.across:
                     continue
-                clue_word = self.get_word_at((word_start.x, word_start.y), False)
+                clue_word = self.get_word_at(word_start.pos(), False)
                 clue_text = self.clues_text.get(clue_word, '<NO CLUE>')
                 f.write(f'\\Clue{{{word_start.n}}}{{{clue_word}}}{{{clue_text}}}\n'.encode())
                 f.write(b'\n')
@@ -256,7 +259,7 @@ class Xword(object):
             for word_start in self.word_starts:
                 if word_start.across:
                     continue
-                clue_word = self.get_word_at((word_start.x, word_start.y), True)
+                clue_word = self.get_word_at(word_start.pos(), True)
                 clue_text = self.clues_text.get(clue_word, '<NO CLUE>')
                 f.write(f'\\Clue{{{word_start.n}}}{{{clue_word}}}{{{clue_text}}}\n'.encode())
                 f.write(b'\n')
@@ -374,7 +377,7 @@ class Xword(object):
 
     def show_unclued(self):
         for word_start in self.word_starts:
-            word = self.get_word_at((word_start.x, word_start.y), not word_start.across)
+            word = self.get_word_at(word_start.pos(), not word_start.across)
             if word not in self.clues_text:
                 print(word)
 
@@ -411,7 +414,7 @@ class Xword(object):
 
     def get_word_start(self, x, y):
         for word_start in self.word_starts:
-            if (word_start.x, word_start.y) == (x, y):
+            if word_start.pos() == (x, y):
                 return word_start
 
     def in_highlighted_word(self, pos):
