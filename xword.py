@@ -121,11 +121,11 @@ class Xword(object):
         def pos(self):
             return (self.x, self.y)
 
-    def __init__(self, w, h, path):
+    def __init__(self, w, h, basename):
         self.w = w
         self.h = h
 
-        self.path = path or 'crossword.xword'
+        self.basename = basename or 'crossword'
 
         self.highlight = None
         self.input_mode_down = False
@@ -163,11 +163,18 @@ class Xword(object):
 
         self.load()
 
+    def path(self, basename_ext=None, ext='xword'):
+        if basename_ext is not None:
+            return f'{self.basename}_{basename_ext}.{ext}'
+        return f'{self.basename}.{ext}'
+
     def load(self):
-        if not os.path.exists(self.path):
+        path = self.path()
+
+        if not os.path.exists(path):
             return
 
-        with open(self.path, 'rb') as f:
+        with open(path, 'rb') as f:
             d = [l.strip(b'\n') for l in f.readlines()]
             self.w = int(d[0])
             self.h = int(d[1])
@@ -186,8 +193,8 @@ class Xword(object):
 
         self.bake_word_starts()
 
-    def save(self, ext=None):
-        path_to_save = self.path + (ext or '')
+    def save(self, basename_ext=None):
+        path_to_save = self.path(basename_ext)
         with open(path_to_save, 'wb') as f:
             f.write((str(self.w) + '\n').encode())
             f.write((str(self.h) + '\n').encode())
@@ -203,7 +210,7 @@ class Xword(object):
     def export(self):
         self.save()
 
-        path_to_save = self.path + '.tex'
+        path_to_save = self.path(None, 'tex')
         with open(path_to_save, 'wb') as f:
 
             f.write(b'\\documentclass{article}\n')
@@ -625,7 +632,7 @@ class Xword(object):
                 try:
                     handle_click_inner(side, x, y)
                 except Exception as e:
-                    self.save('_CRASH')
+                    self.save('CRASH')
                     raise
 
             if (self.mouse.click_l()):
@@ -638,7 +645,13 @@ class Xword(object):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--path', required=False)
+    parser.add_argument('basename', default='crossword')
     args = parser.parse_args()
 
-    Xword(15, 15, args.path).run()
+    if args.basename.endswith('.xword'):
+        args.basename = args.basename[:-6]
+
+    if not args.basename:
+        print('Invalid basename')
+    else:
+        Xword(15, 15, args.basename).run()
