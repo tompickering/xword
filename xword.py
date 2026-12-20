@@ -348,6 +348,11 @@ class Xword(object):
         word = self.get_current_word()
 
         if word is None:
+            print('No word selected')
+            return
+
+        if ' ' in word:
+            print('Word not complete')
             return
 
         if word in self.clues:
@@ -355,6 +360,7 @@ class Xword(object):
             print(self.clues[word])
             resp = input('Replace? y/N: ').strip()
             if len(resp) <= 0 or resp[0].upper() != 'Y':
+                print('Clue change aborted')
                 return
 
         print(f'Enter clue for {word}:')
