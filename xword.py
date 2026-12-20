@@ -284,14 +284,7 @@ class Xword(object):
         if self[pos] is None:
             return None
 
-        off = (-1, 0)
-        if down:
-            off = (0, -1)
-
-        next_back = (pos[0] + off[0], pos[1] + off[1])
-        while self[next_back] is not None:
-            pos = next_back
-            next_back = (pos[0] + off[0], pos[1] + off[1])
+        pos = self.get_position_of_word_at(pos, down)
 
         word = self[pos]
 
@@ -306,6 +299,21 @@ class Xword(object):
             next_forward = (pos[0] + off[0], pos[1] + off[1])
 
         return word.decode()
+
+    def get_position_of_word_at(self, pos, down):
+        if self[pos] is None:
+            return None
+
+        off = (-1, 0)
+        if down:
+            off = (0, -1)
+
+        next_back = (pos[0] + off[0], pos[1] + off[1])
+        while self[next_back] is not None:
+            pos = next_back
+            next_back = (pos[0] + off[0], pos[1] + off[1])
+
+        return pos
 
     def anagram(self):
         word = self.get_current_word()
@@ -411,6 +419,13 @@ class Xword(object):
             if (clue.x, clue.y) == (x, y):
                 return clue
 
+    def in_highlighted_word(self, pos):
+        if self.highlight is None:
+            return False
+        pos_hl = self.get_position_of_word_at(self.highlight, self.input_mode_down)
+        pos_query = self.get_position_of_word_at(pos, self.input_mode_down)
+        return pos_hl == pos_query
+
     def render(self):
         self.renderer.clear(0)
 
@@ -431,6 +446,9 @@ class Xword(object):
 
                     if self.highlight == (i, j):
                         col = self.input_mode_down and (100, 230, 255, 255) or (255, 255, 100, 255)
+                    elif self.in_highlighted_word((i, j)):
+                        col = self.input_mode_down and (200, 240, 255, 255) or (255, 255, 200, 255)
+
                     x = i*SQSZ+BORDER
                     y = j*SQSZ+BORDER
                     sdl2.sdlgfx.boxRGBA(
