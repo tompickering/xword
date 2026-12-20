@@ -65,6 +65,7 @@ class ControlPanel(object):
             ('Anagram', 'anagram'),
             ('Suggest', 'suggest'),
             ('Clue', 'clue'),
+            ('Show Unclued', 'show_unclued'),
             ('Save', 'save'),
             ('Export', 'export'),
             ('Quit', 'quit'),
@@ -156,6 +157,7 @@ class Xword(object):
             'anagram': self.anagram,
             'suggest': self.suggest,
             'clue': self.clue,
+            'show_unclued': self.show_unclued,
             'save': self.save,
             'export': self.export,
             'quit': self.quit,
@@ -361,6 +363,12 @@ class Xword(object):
 
         self.clues_text[word] = f'{main_clue} ({word_len_str})'
         print('Clue committed')
+
+    def show_unclued(self):
+        for clue in self.clues:
+            word = self.get_word_at((clue.x, clue.y), not clue.across)
+            if word not in self.clues_text:
+                print(word)
 
     def quit(self):
         self.running = False
