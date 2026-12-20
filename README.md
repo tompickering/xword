@@ -2,7 +2,7 @@
 
 Crossword authoring tool.
 
-The Xword is mightier than the pen.
+The xword is mightier than the pen.
 
 ## Use
 
