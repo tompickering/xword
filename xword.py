@@ -230,7 +230,10 @@ class Xword(object):
             f.write(b'\n')
             f.write(b'\\begin{document}\n')
             f.write(b'\n')
+            f.write(b'\\rule{0pt}{8ex}')
+            f.write(b'\n')
             f.write(b'\\begin{multicols}{2}\n')
+            f.write(b'\\rule{0pt}{1cm}\n')
             f.write(b'\n')
             f.write(f'\\begin{{Puzzle}}{{{self.w}}}{{{self.h}}}\n'.encode())
 
