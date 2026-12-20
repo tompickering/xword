@@ -110,18 +110,13 @@ class ControlPanel(object):
 
 class Xword(object):
 
-    class Clue(object):
+    class WordStart(object):
 
-        def __init__(self, x, y, n, across, length, clue=''):
+        def __init__(self, x, y, n, across):
             self.x = x
             self.y = y
             self.n = n
             self.across = across
-            self.length = length
-            self.clue = clue
-
-        def text(self):
-            return f'{self.n}{self.across and "A" or "D"}: {self.clue} {self.length}'
 
     def __init__(self, w, h, path):
         self.w = w
@@ -142,7 +137,7 @@ class Xword(object):
         for j in range(h):
             self.mask.append([True] * w)
 
-        self.clues = []
+        self.word_starts = []
         self.clues_text = {}
         self.dict = []
 
@@ -186,7 +181,7 @@ class Xword(object):
                 self.clues_text[clue_word] = clue_text
                 n+=2
 
-        self.bake_clues()
+        self.bake_word_starts()
 
     def save(self, ext=None):
         path_to_save = self.path + (ext or '')
@@ -228,9 +223,9 @@ class Xword(object):
                     if self.mask[j][i]:
                         s += b'*'
                     else:
-                        c = self.get_clue(i, j)
-                        if c:
-                            s += f'[{c.n}]'.encode()
+                        word_start = self.get_word_start(i, j)
+                        if word_start:
+                            s += f'[{word_start.n}]'.encode()
                         s += self.letters[j][i]
                     line += s
                 line += b'|.\n'
@@ -243,12 +238,12 @@ class Xword(object):
             f.write(b'\\begin{PuzzleClues}{\\textbf{Across}}\n')
             f.write(b'\n')
 
-            for clue in self.clues:
-                if not clue.across:
+            for word_start in self.word_starts:
+                if not word_start.across:
                     continue
-                clue_word = self.get_word_at((clue.x, clue.y), False)
+                clue_word = self.get_word_at((word_start.x, word_start.y), False)
                 clue_text = self.clues_text.get(clue_word, '<NO CLUE>')
-                f.write(f'\\Clue{{{clue.n}}}{{{clue_word}}}{{{clue_text}}}\n'.encode())
+                f.write(f'\\Clue{{{word_start.n}}}{{{clue_word}}}{{{clue_text}}}\n'.encode())
                 f.write(b'\n')
 
             f.write(b'\\columnbreak\n')
@@ -258,12 +253,12 @@ class Xword(object):
             f.write(b'\\begin{PuzzleClues}{\\textbf{Down}}\n')
             f.write(b'\n')
 
-            for clue in self.clues:
-                if clue.across:
+            for word_start in self.word_starts:
+                if word_start.across:
                     continue
-                clue_word = self.get_word_at((clue.x, clue.y), True)
+                clue_word = self.get_word_at((word_start.x, word_start.y), True)
                 clue_text = self.clues_text.get(clue_word, '<NO CLUE>')
-                f.write(f'\\Clue{{{clue.n}}}{{{clue_word}}}{{{clue_text}}}\n'.encode())
+                f.write(f'\\Clue{{{word_start.n}}}{{{clue_word}}}{{{clue_text}}}\n'.encode())
                 f.write(b'\n')
 
             f.write(b'\n')
@@ -378,8 +373,8 @@ class Xword(object):
         print('Clue committed')
 
     def show_unclued(self):
-        for clue in self.clues:
-            word = self.get_word_at((clue.x, clue.y), not clue.across)
+        for word_start in self.word_starts:
+            word = self.get_word_at((word_start.x, word_start.y), not word_start.across)
             if word not in self.clues_text:
                 print(word)
 
@@ -414,10 +409,10 @@ class Xword(object):
         with open('/usr/share/dict/words', 'r') as f:
             self.dict = [l.strip().upper() for l in f.readlines()]
 
-    def get_clue(self, x, y):
-        for clue in self.clues:
-            if (clue.x, clue.y) == (x, y):
-                return clue
+    def get_word_start(self, x, y):
+        for word_start in self.word_starts:
+            if (word_start.x, word_start.y) == (x, y):
+                return word_start
 
     def in_highlighted_word(self, pos):
         if self.highlight is None:
@@ -429,18 +424,18 @@ class Xword(object):
     def render(self):
         self.renderer.clear(0)
 
-        clues_head = 0
+        word_starts_head = 0
 
         for j in range(self.h):
             for i in range(self.w):
-                clue = None
-                if clues_head < len(self.clues):
-                    c = self.clues[clues_head]
+                word_start = None
+                if word_starts_head < len(self.word_starts):
+                    c = self.word_starts[word_starts_head]
                     if c.x == i and c.y == j:
-                        clue = c.n
-                        while clue == c.n and clues_head < len(self.clues)-1:
-                            clues_head += 1
-                            c = self.clues[clues_head]
+                        word_start = c.n
+                        while word_start == c.n and word_starts_head < len(self.word_starts)-1:
+                            word_starts_head += 1
+                            c = self.word_starts[word_starts_head]
                 if self[(i, j)] is not None:
                     col = (255, 255, 255, 255)
 
@@ -462,10 +457,10 @@ class Xword(object):
                             surf,
                             None,
                             sdl2.SDL_Rect(x+4, y+8, SQSZ_INNER-8, SQSZ_INNER-8))
-                    if clue:
+                    if word_start:
                         sdl2.SDL_RenderCopy(
                             self.renderer.renderer,
-                            self.chars[clue],
+                            self.chars[word_start],
                             None,
                             sdl2.SDL_Rect(x, y, int(SQSZ_INNER*0.4), int(SQSZ_INNER*0.4)))
 
@@ -487,8 +482,8 @@ class Xword(object):
     def __setitem__(self, pos, val):
         self.letters[pos[1]][pos[0]] = val
 
-    def bake_clues(self):
-        self.clues = []
+    def bake_word_starts(self):
+        self.word_starts = []
         n = 1
         for j in range(self.h):
             for i in range(self.w):
@@ -501,7 +496,7 @@ class Xword(object):
                             _i += 1
                             l += 1
                         if l > 1:
-                            self.clues.append(Xword.Clue(i, j, n, True, l))
+                            self.word_starts.append(Xword.WordStart(i, j, n, True))
                             clue_added = True
                     if j == 0 or self[(i, j-1)] is None:
                         l = 1
@@ -510,21 +505,10 @@ class Xword(object):
                             _j += 1
                             l += 1
                         if l > 1:
-                            self.clues.append(Xword.Clue(i, j, n, False, l))
+                            self.word_starts.append(Xword.WordStart(i, j, n, False))
                             clue_added = True
                 if clue_added:
                     n += 1
-
-        print()
-        print('ACROSS:')
-        for clue in self.clues:
-            if clue.across:
-                print(clue.text())
-        print()
-        print('DOWN:')
-        for clue in self.clues:
-            if not clue.across:
-                print(clue.text())
 
     def toggle_square(self, x, y):
         self.mask[y][x] = not self.mask[y][x]
@@ -537,7 +521,7 @@ class Xword(object):
             self.letters[y][x] = b' '
             self.letters[self.h-y-1][self.w-x-1] = b' '
 
-        self.bake_clues()
+        self.bake_word_starts()
 
     def move_highlight_offset(self, xoff, yoff):
         new_pos = (self.highlight[0] + xoff, self.highlight[1] + yoff)
