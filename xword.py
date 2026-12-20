@@ -201,6 +201,8 @@ class Xword(object):
         print('Save complete')
 
     def export(self):
+        self.save()
+
         path_to_save = self.path + '.tex'
         with open(path_to_save, 'wb') as f:
 
