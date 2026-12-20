@@ -151,7 +151,7 @@ class Xword(object):
         self.init_window()
         self.init_chars()
         self.init_dict()
-        self.panel.init(self.renderer.renderer)
+        self.panel.init(self.renderer.sdlrenderer)
 
         self.mouse = Mouse()
 
@@ -438,12 +438,12 @@ class Xword(object):
         for c in range(ord('A'), ord('Z') + 1):
             ch = chr(c).encode()
             surf = sdl2.sdlttf.TTF_RenderText_Solid(font, ch, sdl2.SDL_Color(0, 0, 0))
-            self.chars[ch] = sdl2.SDL_CreateTextureFromSurface(self.renderer.renderer, surf)
+            self.chars[ch] = sdl2.SDL_CreateTextureFromSurface(self.renderer.sdlrenderer, surf)
 
         for c in range(1, 100):
             ch = f'{c}'.encode()
             surf = sdl2.sdlttf.TTF_RenderText_Solid(font, ch, sdl2.SDL_Color(0, 0, 0))
-            self.chars[c] = sdl2.SDL_CreateTextureFromSurface(self.renderer.renderer, surf)
+            self.chars[c] = sdl2.SDL_CreateTextureFromSurface(self.renderer.sdlrenderer, surf)
 
     def init_dict(self):
         with open('/usr/share/dict/words', 'r') as f:
@@ -492,24 +492,24 @@ class Xword(object):
                     x = i*SQSZ+BORDER
                     y = j*SQSZ+BORDER
                     sdl2.sdlgfx.boxRGBA(
-                        self.renderer.renderer,
+                        self.renderer.sdlrenderer,
                         x, y, x + SQSZ_INNER, y + SQSZ_INNER,
                         *col)
                     surf = self.chars.get(self[i, j])
                     if surf is not None:
                         sdl2.SDL_RenderCopy(
-                            self.renderer.renderer,
+                            self.renderer.sdlrenderer,
                             surf,
                             None,
                             sdl2.SDL_Rect(x+4, y+8, SQSZ_INNER-8, SQSZ_INNER-8))
                     if word_start:
                         sdl2.SDL_RenderCopy(
-                            self.renderer.renderer,
+                            self.renderer.sdlrenderer,
                             self.chars[word_start],
                             None,
                             sdl2.SDL_Rect(x, y, int(SQSZ_INNER*0.4), int(SQSZ_INNER*0.4)))
 
-        self.panel.render(self.renderer.renderer)
+        self.panel.render(self.renderer.sdlrenderer)
 
         self.renderer.present()
 
