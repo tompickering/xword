@@ -6,6 +6,7 @@ import time
 import ctypes
 import argparse
 import subprocess
+import traceback
 
 import sdl2.ext
 import sdl2.sdlgfx
@@ -285,10 +286,17 @@ class Xword(object):
 
         print('Export to .tex complete')
 
-        if subprocess.run(['pdflatex', path_to_save]).returncode == 0:
-            print('Export to .pdf complete')
-        else:
-            print('Export to .pdf failed')
+        pdf_success = False
+        try:
+            if subprocess.run(['pdflatex', path_to_save]).returncode == 0:
+                pdf_success = True
+        except FileNotFoundError as e:
+            print(traceback.format_exc())
+            print('Please check that pdflatex is installed')
+        except Exception as e:
+            print(traceback.format_exc())
+
+        print(f'Export to .pdf {pdf_success and "complete" or "failed"}')
 
     def get_current_word(self):
         if not self.highlight:
