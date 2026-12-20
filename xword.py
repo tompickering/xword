@@ -217,11 +217,11 @@ class Xword(object):
             f.write(b'\n')
             f.write(b'\\begin{document}\n')
             f.write(b'\n')
-            f.write(b'\\begin{Puzzle}{15}{15}\n')
+            f.write(f'\\begin{{Puzzle}}{{{self.w}}}{{{self.h}}}\n'.encode())
 
-            for j in range(15):
+            for j in range(self.h):
                 line = b''
-                for i in range(15):
+                for i in range(self.w):
                     s = b'|'
                     if self.mask[j][i]:
                         s += b'*'
