@@ -64,6 +64,7 @@ class ControlPanel(object):
         self.options = [
             ('Anagram', 'anagram'),
             ('Suggest', 'suggest'),
+            ('Clue', 'clue'),
             ('Save', 'save'),
             ('Export', 'export'),
             ('Quit', 'quit'),
@@ -141,6 +142,7 @@ class Xword(object):
             self.mask.append([True] * w)
 
         self.clues = []
+        self.clues_text = {}
         self.dict = []
 
         self.init_window()
@@ -153,6 +155,7 @@ class Xword(object):
         self.panel_actions = {
             'anagram': self.anagram,
             'suggest': self.suggest,
+            'clue': self.clue,
             'save': self.save,
             'export': self.export,
             'quit': self.quit,
@@ -175,6 +178,11 @@ class Xword(object):
             for j in range(self.h):
                 self.mask[j] = [int(x) == 1 for x in d[n].decode()]
                 n+=1
+            while n+1 < len(d):
+                clue_word = d[n].decode()
+                clue_text = d[n+1].decode()
+                self.clues_text[clue_word] = clue_text
+                n+=2
 
         self.bake_clues()
 
@@ -187,6 +195,9 @@ class Xword(object):
                 f.write(b''.join(self.letters[j]) + b'\n')
             for j in range(self.h):
                 f.write(b''.join([str(int(x)).encode() for x in self.mask[j]]) + b'\n')
+            for clue_text in self.clues_text:
+                f.write(clue_text.encode() + b'\n')
+                f.write(self.clues_text[clue_text].encode() + b'\n')
 
     def export(self):
         path_to_save = self.path + '.tex'
@@ -317,6 +328,39 @@ class Xword(object):
         for option in self.dict:
             if re.match(word_rx, option) is not None:
                 print(option)
+
+    def clue(self):
+        word = self.get_current_word()
+
+        if word is None:
+            return
+
+        if word in self.clues_text:
+            print(f'{word} already has clue:')
+            print(self.clues_text[word])
+            resp = input('Replace? y/N: ').strip()
+            if len(resp) <= 0 or resp[0].upper() != 'Y':
+                return
+
+        print(f'Enter clue for {word}:')
+        main_clue = input('CLUE> ')
+
+        word_len = len(word)
+        word_len_str = str(word_len)
+        resp = input(f'Default length: {word_len_str} - override? y/N: ').strip()
+        if len(resp) > 0 and resp[0].upper() == 'Y':
+            override_re = '[1-9][0-9]*([-,][0-9][1-9]*)*'
+            while True:
+                override_len_str = input('WORD LENGTH> ').strip()
+                if re.match(override_re, override_len_str) is not None:
+                    groups = [int(x) for x in re.findall('[0-9]*', override_len_str) if x]
+                    if sum(groups) == word_len:
+                        word_len_str = override_len_str
+                        break
+                print(f'Must be comma or hyphen separated values summing to {word_len}')
+
+        self.clues_text[word] = f'{main_clue} ({word_len_str})'
+        print('Clue committed')
 
     def quit(self):
         self.running = False
