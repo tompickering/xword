@@ -144,6 +144,8 @@ class Xword(object):
         self.clues = {}
         self.dict = []
 
+        self.show_unclued_words = False
+
         self.init_window()
         self.init_chars()
         self.init_dict()
@@ -307,6 +309,11 @@ class Xword(object):
 
         return word.decode()
 
+    def get_words_at(self, pos):
+        w_ac = self.get_word_at(pos, False)
+        w_dn = self.get_word_at(pos, True)
+        return [w for w in [w_ac, w_dn] if w and len(w) > 1]
+
     def get_position_of_word_at(self, pos, down):
         if self[pos] is None:
             return None
@@ -391,6 +398,7 @@ class Xword(object):
         print('Clue committed')
 
     def show_unclued(self):
+        self.show_unclued_words = True
         for word_start in self.word_starts:
             word = self.get_word_at(word_start.pos(), not word_start.across)
             if word not in self.clues:
@@ -461,6 +469,11 @@ class Xword(object):
                         col = self.input_mode_down and (100, 230, 255, 255) or (255, 255, 100, 255)
                     elif self.in_highlighted_word((i, j)):
                         col = self.input_mode_down and (200, 240, 255, 255) or (255, 255, 200, 255)
+
+                    if self.show_unclued_words:
+                        words = self.get_words_at((i, j))
+                        if any([not word in self.clues for word in words]):
+                            col = (255, 120, 255, 255)
 
                     x = i*SQSZ+BORDER
                     y = j*SQSZ+BORDER
@@ -604,6 +617,7 @@ class Xword(object):
 
             def handle_click(side, x, y):
                 def handle_click_inner(side, x, y):
+                    self.show_unclued_words = False
                     panel_action = None
                     sqx = self.mouse.x // SQSZ
                     sqy = self.mouse.y // SQSZ
