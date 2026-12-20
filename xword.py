@@ -5,6 +5,7 @@ import re
 import time
 import ctypes
 import argparse
+import subprocess
 
 import sdl2.ext
 import sdl2.sdlgfx
@@ -282,7 +283,12 @@ class Xword(object):
             f.write(b'\n')
             f.write(b'\\end{document}\n')
 
-        print('Export complete')
+        print('Export to .tex complete')
+
+        if subprocess.run(['pdflatex', path_to_save]).returncode == 0:
+            print('Export to .pdf complete')
+        else:
+            print('Export to .pdf failed')
 
     def get_current_word(self):
         if not self.highlight:
