@@ -222,7 +222,7 @@ class Xword(object):
             f.write(b'\\usepackage[unboxed]{cwpuzzle}\n')
             f.write(b'\\usepackage{multicol}\n')
             f.write(b'\n')
-            f.write(b'\\usepackage[left=2cm, right=2cm]{geometry}\n')
+            f.write(b'\\usepackage[left=1cm, right=1cm]{geometry}\n')
             f.write(b'\n')
             f.write(b'\\usepackage{fancyhdr}\n')
             f.write(b'\\pagestyle{fancy}\n')
